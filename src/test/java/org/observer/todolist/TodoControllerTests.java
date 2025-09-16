@@ -129,4 +129,27 @@ public class TodoControllerTests {
                 .andExpect(jsonPath("$.text").value("Buy milk"))
                 .andExpect(jsonPath("$.done").value(false));
     }
+
+
+    @Test
+    void should_response_200_when_update_both_fields_with_given_id() throws Exception {
+        Todo todo = new Todo("123", "old text", false);
+        todoRepository.save(todo);
+
+        String updateTodoJson = """
+                {
+                    \"text\": \"Buy snacks\",
+                    \"done\": true
+                }
+                """;
+        MockHttpServletRequestBuilder request = org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put("/todos/123")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(updateTodoJson);
+
+        mockMvc.perform(request)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value("123"))
+                .andExpect(jsonPath("$.text").value("Buy snacks"))
+                .andExpect(jsonPath("$.done").value(true));
+    }
 }

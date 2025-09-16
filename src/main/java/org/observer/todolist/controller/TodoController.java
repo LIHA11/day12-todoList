@@ -36,4 +36,13 @@ public class TodoController {
         return ResponseEntity.status(HttpStatus.CREATED).body(saved);
     }
 
+    @PutMapping("/{id}")
+    public ResponseEntity<?> update(@PathVariable String id, @RequestBody Todo todo) {
+        Todo updated = todoService.update(id, todo);
+        if (updated == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(java.util.Collections.singletonMap("error", "Todo not found"));
+        }
+        return ResponseEntity.ok(updated);
+    }
+
 }

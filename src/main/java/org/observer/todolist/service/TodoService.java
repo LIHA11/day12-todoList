@@ -22,4 +22,11 @@ public class TodoService {
         return todoRepository.save(todo);
     }
 
+    public Todo update(String id, Todo update) {
+        return todoRepository.findById(id).map(existing -> {
+            existing.setText(update.getText());
+            existing.setDone(update.getDone());
+            return todoRepository.save(existing);
+        }).orElse(null);
+    }
 }
