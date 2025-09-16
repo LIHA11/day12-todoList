@@ -198,4 +198,44 @@ public class TodoControllerTests {
                 .andExpect(status().isNotFound());
     }
 
+    @Test
+    void should_response_422_when_update_todo_with_no_text() throws Exception {
+        Todo todo = new Todo("123", "old text", false);
+        todoRepository.save(todo);
+
+        String updateTodoJson = """
+                {
+                    "done": true
+                }
+                """;
+        MockHttpServletRequestBuilder request = org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put("/todos/123")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(updateTodoJson);
+
+        mockMvc.perform(request)
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.error").value("Missing required field 'text'"));
+    }
+
+    @Test
+    void should_response_422_when_update_todo_with_empty_text() throws Exception {
+        Todo todo = new Todo("123", "old text", false);
+        todoRepository.save(todo);
+
+        String updateTodoJson = """
+                {
+                    "text": "   ",
+                    "done": true
+                }
+                """;
+        MockHttpServletRequestBuilder request = org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put("/todos/123")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(updateTodoJson);
+
+        mockMvc.perform(request)
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.error").value("Field 'text' cannot be empty"));
+    }
+
+
 }

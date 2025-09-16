@@ -38,6 +38,12 @@ public class TodoController {
 
     @PutMapping("/{id}")
     public ResponseEntity<?> update(@PathVariable String id, @RequestBody Todo todo) {
+        if (todo.getText() == null) {
+            return ResponseEntity.status(422).body(java.util.Collections.singletonMap("error", "Missing required field 'text'"));
+        }
+        if (todo.getText().trim().isEmpty()) {
+            return ResponseEntity.status(422).body(java.util.Collections.singletonMap("error", "Field 'text' cannot be empty"));
+        }
         todo.setId(id);
         Todo updated = todoService.update(id, todo);
         if (updated == null) {
