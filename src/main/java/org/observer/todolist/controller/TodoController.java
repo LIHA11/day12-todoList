@@ -1,6 +1,9 @@
 package org.observer.todolist.controller;
 
 
+import org.observer.todolist.dto.TodoRequest;
+import org.observer.todolist.dto.TodoResponse;
+import org.observer.todolist.dto.mapper.TodoMapper;
 import org.observer.todolist.enity.Todo;
 import org.observer.todolist.service.TodoService;
 import org.springframework.http.HttpStatus;
@@ -19,37 +22,40 @@ public class TodoController {
     }
 
     @GetMapping
-    List<Todo> index() {
-        return  todoService.index();
+    public ResponseEntity<List<TodoResponse>> index() {
+        List<TodoResponse> responses = TodoMapper.toResponseList(todoService.index());
+        return ResponseEntity.ok(responses);
     }
 
     @PostMapping
-    public ResponseEntity<?> create(@RequestBody Todo todo) {
+    public ResponseEntity<TodoResponse> create(@RequestBody TodoRequest todo) {
         if (todo.getText() == null) {
-            return ResponseEntity.status(422).body(java.util.Collections.singletonMap("error", "Missing required field 'text'"));
+            return ResponseEntity.status(422).build();
         }
         if (todo.getText().trim().isEmpty()) {
-            return ResponseEntity.status(422).body(java.util.Collections.singletonMap("error", "Field 'text' cannot be empty"));
+            return ResponseEntity.status(422).build();
         }
         todo.setId(null);
-        Todo saved = todoService.create(todo);
-        return ResponseEntity.status(HttpStatus.CREATED).body(saved);
+        Todo saved = todoService.create(TodoMapper.toEntity(todo));
+        TodoResponse response = TodoMapper.toResponse(saved);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<?> update(@PathVariable String id, @RequestBody Todo todo) {
+    public ResponseEntity<TodoResponse> update(@PathVariable String id, @RequestBody TodoRequest todo) {
         if (todo.getText() == null) {
-            return ResponseEntity.status(422).body(java.util.Collections.singletonMap("error", "Missing required field 'text'"));
+            return ResponseEntity.status(422).build();
         }
         if (todo.getText().trim().isEmpty()) {
-            return ResponseEntity.status(422).body(java.util.Collections.singletonMap("error", "Field 'text' cannot be empty"));
+            return ResponseEntity.status(422).build();
         }
         todo.setId(id);
-        Todo updated = todoService.update(id, todo);
+        Todo updated = todoService.update(id, TodoMapper.toEntity(todo));
         if (updated == null) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(java.util.Collections.singletonMap("error", "Todo not found"));
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         }
-        return ResponseEntity.ok(updated);
+        TodoResponse response = TodoMapper.toResponse(updated);
+        return ResponseEntity.ok(response);
     }
 
     @DeleteMapping("/{id}")
@@ -58,7 +64,7 @@ public class TodoController {
         if (deleted) {
             return ResponseEntity.noContent().build();
         } else {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(java.util.Collections.singletonMap("error", "Todo not found"));
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         }
     }
 

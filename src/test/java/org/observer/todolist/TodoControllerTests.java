@@ -213,8 +213,7 @@ public class TodoControllerTests {
                 .content(updateTodoJson);
 
         mockMvc.perform(request)
-                .andExpect(status().isUnprocessableEntity())
-                .andExpect(jsonPath("$.error").value("Missing required field 'text'"));
+                .andExpect(status().isUnprocessableEntity());
     }
 
     @Test
@@ -233,8 +232,7 @@ public class TodoControllerTests {
                 .content(updateTodoJson);
 
         mockMvc.perform(request)
-                .andExpect(status().isUnprocessableEntity())
-                .andExpect(jsonPath("$.error").value("Field 'text' cannot be empty"));
+                .andExpect(status().isUnprocessableEntity());
     }
 
     @Test
