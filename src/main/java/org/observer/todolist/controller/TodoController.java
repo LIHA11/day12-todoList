@@ -24,9 +24,12 @@ public class TodoController {
     }
 
     @PostMapping
-    public ResponseEntity<Todo> create(@RequestBody Todo todo) {
-        if (todo.getText() == null || todo.getText().trim().isEmpty()) {
-            return ResponseEntity.status(422).build();
+    public ResponseEntity<?> create(@RequestBody Todo todo) {
+        if (todo.getText() == null) {
+            return ResponseEntity.status(422).body(java.util.Collections.singletonMap("error", "Missing required field 'text'"));
+        }
+        if (todo.getText().trim().isEmpty()) {
+            return ResponseEntity.status(422).body(java.util.Collections.singletonMap("error", "Field 'text' cannot be empty"));
         }
         Todo saved = todoService.create(todo);
         return ResponseEntity.status(HttpStatus.CREATED).body(saved);
