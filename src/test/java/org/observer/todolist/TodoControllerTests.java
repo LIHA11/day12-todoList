@@ -152,4 +152,34 @@ public class TodoControllerTests {
                 .andExpect(jsonPath("$.text").value("Buy snacks"))
                 .andExpect(jsonPath("$.done").value(true));
     }
+
+    @Test
+    void should_ignore_surplus_id_in_body_when_update() throws Exception {
+        Todo todo1 = new Todo("123", "old text 123", false);
+        Todo todo2 = new Todo("456", "old text 456", false);
+        todoRepository.save(todo1);
+        todoRepository.save(todo2);
+
+        String updateTodoJson = """
+                {
+                    \"id\": \"456\",
+                    \"text\": \"Buy snacks\",
+                    \"done\": true
+                }
+                """;
+        MockHttpServletRequestBuilder request = org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put("/todos/123")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(updateTodoJson);
+
+        mockMvc.perform(request)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value("123"))
+                .andExpect(jsonPath("$.text").value("Buy snacks"))
+                .andExpect(jsonPath("$.done").value(true));
+
+        Todo notUpdated = todoRepository.findById("456").orElseThrow();
+        org.assertj.core.api.Assertions.assertThat(notUpdated.getText()).isEqualTo("old text 456");
+        org.assertj.core.api.Assertions.assertThat(notUpdated.getDone()).isFalse();
+    }
+
 }
