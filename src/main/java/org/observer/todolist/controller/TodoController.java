@@ -25,7 +25,11 @@ public class TodoController {
 
     @PostMapping
     public ResponseEntity<Todo> create(@RequestBody Todo todo) {
+        if (todo.getText() == null || todo.getText().trim().isEmpty()) {
+            return ResponseEntity.status(422).build();
+        }
         Todo saved = todoService.create(todo);
         return ResponseEntity.status(HttpStatus.CREATED).body(saved);
     }
+
 }
