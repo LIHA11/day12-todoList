@@ -138,8 +138,8 @@ public class TodoControllerTests {
 
         String updateTodoJson = """
                 {
-                    \"text\": \"Buy snacks\",
-                    \"done\": true
+                    "text": "Buy snacks",
+                    "done": true
                 }
                 """;
         MockHttpServletRequestBuilder request = org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put("/todos/123")
@@ -162,9 +162,9 @@ public class TodoControllerTests {
 
         String updateTodoJson = """
                 {
-                    \"id\": \"456\",
-                    \"text\": \"Buy snacks\",
-                    \"done\": true
+                    "id": "456",
+                    "text": "Buy snacks",
+                    "done": true
                 }
                 """;
         MockHttpServletRequestBuilder request = org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put("/todos/123")
@@ -186,8 +186,8 @@ public class TodoControllerTests {
     void should_response_404_when_update_non_existing_todo() throws Exception {
         String updateTodoJson = """
                 {
-                    \"text\": \"Buy snacks\",
-                    \"done\": true
+                    "text": "Buy snacks",
+                    "done": true
                 }
                 """;
         MockHttpServletRequestBuilder request = org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put("/todos/999")
@@ -249,5 +249,14 @@ public class TodoControllerTests {
                 .andExpect(status().isNoContent());
 
         org.assertj.core.api.Assertions.assertThat(todoRepository.findById("123")).isEmpty();
+    }
+
+    @Test
+    void should_response_404_when_delete_non_existing_todo() throws Exception {
+        MockHttpServletRequestBuilder request = org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete("/todos/999")
+                .contentType(MediaType.APPLICATION_JSON);
+
+        mockMvc.perform(request)
+                .andExpect(status().isNotFound());
     }
 }
