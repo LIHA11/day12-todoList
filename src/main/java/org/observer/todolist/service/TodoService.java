@@ -29,4 +29,12 @@ public class TodoService {
             return todoRepository.save(existing);
         }).orElse(null);
     }
+
+    public boolean delete(String id) {
+        if (todoRepository.existsById(id)) {
+            todoRepository.deleteById(id);
+            return true;
+        }
+        return false;
+    }
 }

@@ -113,7 +113,7 @@ public class TodoControllerTests {
     void should_ignore_id_when_create_todo_with_id() throws Exception {
         String newTodoJson = """
                 {
-                    "id": "123",
+                    "id": "client-id",
                     "text": "Buy milk",
                     "done": false
                 }
@@ -125,7 +125,7 @@ public class TodoControllerTests {
         mockMvc.perform(request)
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").exists())
-                .andExpect(jsonPath("$.id").value(org.hamcrest.Matchers.not("123")))
+                .andExpect(jsonPath("$.id").value(org.hamcrest.Matchers.not("client-id")))
                 .andExpect(jsonPath("$.text").value("Buy milk"))
                 .andExpect(jsonPath("$.done").value(false));
     }
@@ -237,5 +237,17 @@ public class TodoControllerTests {
                 .andExpect(jsonPath("$.error").value("Field 'text' cannot be empty"));
     }
 
+    @Test
+    void should_response_204_and_delete_todo_when_delete_existing_todo() throws Exception {
+        Todo todo = new Todo("123", "to be deleted", false);
+        todoRepository.save(todo);
 
+        MockHttpServletRequestBuilder request = org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete("/todos/123")
+                .contentType(MediaType.APPLICATION_JSON);
+
+        mockMvc.perform(request)
+                .andExpect(status().isNoContent());
+
+        org.assertj.core.api.Assertions.assertThat(todoRepository.findById("123")).isEmpty();
+    }
 }
