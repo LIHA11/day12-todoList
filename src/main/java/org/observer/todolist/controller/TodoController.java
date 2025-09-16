@@ -31,6 +31,7 @@ public class TodoController {
         if (todo.getText().trim().isEmpty()) {
             return ResponseEntity.status(422).body(java.util.Collections.singletonMap("error", "Field 'text' cannot be empty"));
         }
+        todo.setId(null);
         Todo saved = todoService.create(todo);
         return ResponseEntity.status(HttpStatus.CREATED).body(saved);
     }

@@ -108,4 +108,25 @@ public class TodoControllerTests {
         mockMvc.perform(request)
                 .andExpect(status().isUnprocessableEntity());
     }
+
+    @Test
+    void should_ignore_id_when_create_todo_with_id() throws Exception {
+        String newTodoJson = """
+                {
+                    "id": "123",
+                    "text": "Buy milk",
+                    "done": false
+                }
+                """;
+        MockHttpServletRequestBuilder request = org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post("/todos")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(newTodoJson);
+
+        mockMvc.perform(request)
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").exists())
+                .andExpect(jsonPath("$.id").value(org.hamcrest.Matchers.not("123")))
+                .andExpect(jsonPath("$.text").value("Buy milk"))
+                .andExpect(jsonPath("$.done").value(false));
+    }
 }
