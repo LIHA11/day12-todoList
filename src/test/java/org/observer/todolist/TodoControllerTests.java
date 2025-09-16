@@ -182,4 +182,20 @@ public class TodoControllerTests {
         org.assertj.core.api.Assertions.assertThat(notUpdated.getDone()).isFalse();
     }
 
+    @Test
+    void should_response_404_when_update_non_existing_todo() throws Exception {
+        String updateTodoJson = """
+                {
+                    \"text\": \"Buy snacks\",
+                    \"done\": true
+                }
+                """;
+        MockHttpServletRequestBuilder request = org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put("/todos/999")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(updateTodoJson);
+
+        mockMvc.perform(request)
+                .andExpect(status().isNotFound());
+    }
+
 }
