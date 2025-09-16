@@ -2,7 +2,6 @@ package org.observer.todolist.service;
 
 import org.observer.todolist.enity.Todo;
 import org.observer.todolist.repository.TodoRepository;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -17,5 +16,9 @@ public class TodoService {
 
     public List<Todo> index() {
         return  todoRepository.findAll();
+    }
+
+    public Todo create(Todo todo) {
+        return todoRepository.save(todo);
     }
 }

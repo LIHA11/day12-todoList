@@ -2,11 +2,10 @@ package org.observer.todolist.controller;
 
 
 import org.observer.todolist.enity.Todo;
-import org.observer.todolist.repository.TodoRepository;
 import org.observer.todolist.service.TodoService;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -22,5 +21,11 @@ public class TodoController {
     @GetMapping
     List<Todo> index() {
         return  todoService.index();
+    }
+
+    @PostMapping
+    public ResponseEntity<Todo> create(@RequestBody Todo todo) {
+        Todo saved = todoService.create(todo);
+        return ResponseEntity.status(HttpStatus.CREATED).body(saved);
     }
 }

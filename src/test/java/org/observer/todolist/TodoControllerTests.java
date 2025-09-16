@@ -55,4 +55,24 @@ public class TodoControllerTests {
                 .andExpect(jsonPath("$[0].done").value(false));
 
     }
+
+    @Test
+    void should_response_201_when_create_todo() throws Exception {
+        String newTodoJson = """
+                {
+                    "text": "Buy milk",
+                    "done": false
+                }
+                """;
+
+        MockHttpServletRequestBuilder request = org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post("/todos")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(newTodoJson);
+
+        mockMvc.perform(request)
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").exists())
+                .andExpect(jsonPath("$.text").value("Buy milk"))
+                .andExpect(jsonPath("$.done").value(false));
+    }
 }
