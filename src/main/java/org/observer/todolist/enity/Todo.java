@@ -1,4 +1,4 @@
-package org.observer.todolist;
+package org.observer.todolist.enity;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.PrePersist;
